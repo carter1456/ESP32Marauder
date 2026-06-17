@@ -220,10 +220,15 @@ void WiFiScan::joinWiFi(String ssid, String password)
     WiFi.disconnect();
   }
 
-  esp_wifi_init(&cfg);
-  esp_wifi_set_storage(WIFI_STORAGE_RAM);
-  esp_wifi_set_mode(WIFI_MODE_NULL);
-  esp_wifi_start();
+  esp_err_t wifi_err;
+  wifi_err = esp_wifi_init(&cfg);
+  if (wifi_err != ESP_OK) Serial.println("joinWiFi: esp_wifi_init failed: " + String(wifi_err, HEX));
+  wifi_err = esp_wifi_set_storage(WIFI_STORAGE_RAM);
+  if (wifi_err != ESP_OK) Serial.println("joinWiFi: esp_wifi_set_storage failed: " + String(wifi_err, HEX));
+  wifi_err = esp_wifi_set_mode(WIFI_MODE_NULL);
+  if (wifi_err != ESP_OK) Serial.println("joinWiFi: esp_wifi_set_mode failed: " + String(wifi_err, HEX));
+  wifi_err = esp_wifi_start();
+  if (wifi_err != ESP_OK) Serial.println("joinWiFi: esp_wifi_start failed: " + String(wifi_err, HEX));
     
   WiFi.begin(ssid.c_str(), password.c_str());
 
@@ -519,11 +524,19 @@ String WiFiScan::getStaMAC()
   char *buf;
   uint8_t mac[6];
   char macAddrChr[18] = {0};
-  esp_wifi_init(&cfg);
+  esp_err_t err;
+  err = esp_wifi_init(&cfg);
+  if (err != ESP_OK) Serial.println("getStaMAC: esp_wifi_init failed: " + String(err, HEX));
   esp_wifi_set_storage(WIFI_STORAGE_RAM);
   esp_wifi_set_mode(WIFI_MODE_NULL);
-  esp_wifi_start();
+  err = esp_wifi_start();
+  if (err != ESP_OK) Serial.println("getStaMAC: esp_wifi_start failed: " + String(err, HEX));
   esp_err_t mac_status = esp_wifi_get_mac(WIFI_IF_AP, mac);
+  if (mac_status != ESP_OK) {
+    Serial.println("getStaMAC: esp_wifi_get_mac failed: " + String(mac_status, HEX));
+    this->shutdownWiFi();
+    return "00:00:00:00:00:00";
+  }
   this->wifi_initialized = true;
   sprintf(macAddrChr, 
           "%02X:%02X:%02X:%02X:%02X:%02X",
@@ -542,11 +555,19 @@ String WiFiScan::getApMAC()
   char *buf;
   uint8_t mac[6];
   char macAddrChr[18] = {0};
-  esp_wifi_init(&cfg);
+  esp_err_t err;
+  err = esp_wifi_init(&cfg);
+  if (err != ESP_OK) Serial.println("getApMAC: esp_wifi_init failed: " + String(err, HEX));
   esp_wifi_set_storage(WIFI_STORAGE_RAM);
   esp_wifi_set_mode(WIFI_MODE_NULL);
-  esp_wifi_start();
+  err = esp_wifi_start();
+  if (err != ESP_OK) Serial.println("getApMAC: esp_wifi_start failed: " + String(err, HEX));
   esp_err_t mac_status = esp_wifi_get_mac(WIFI_IF_AP, mac);
+  if (mac_status != ESP_OK) {
+    Serial.println("getApMAC: esp_wifi_get_mac failed: " + String(mac_status, HEX));
+    this->shutdownWiFi();
+    return "00:00:00:00:00:00";
+  }
   this->wifi_initialized = true;
   sprintf(macAddrChr, 
           "%02X:%02X:%02X:%02X:%02X:%02X",

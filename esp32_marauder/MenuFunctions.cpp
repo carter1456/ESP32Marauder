@@ -566,6 +566,8 @@ MenuFunctions::MenuFunctions()
           script.print(content);
   
           script.close();
+        } else {
+          Serial.println("Failed to open file for writing: " + target_file_name);
         }
   
         lv_obj_del_async(save_as_kb);
@@ -649,6 +651,10 @@ MenuFunctions::MenuFunctions()
     
         // Load file names into buttons
         File scripts = SD.open("/SCRIPTS");
+        if (!scripts) {
+          Serial.println(F("Failed to open /SCRIPTS directory"));
+          return;
+        }
     
         // Build list of files from the SD card
         lv_obj_t * list_btn;
@@ -724,6 +730,8 @@ MenuFunctions::MenuFunctions()
           Serial.println("to file: " + (String)menu_function_obj.loaded_file);
           script.print(lv_textarea_get_text(ta1));
           script.close();
+        } else {
+          Serial.println("Failed to open file for writing: " + (String)menu_function_obj.loaded_file);
         }
       }
     }

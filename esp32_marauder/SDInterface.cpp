@@ -61,8 +61,11 @@ bool SDInterface::initSD() {
     if (!SD.exists("/SCRIPTS")) {
       Serial.println("/SCRIPTS does not exist. Creating...");
 
-      SD.mkdir("/SCRIPTS");
-      Serial.println("/SCRIPTS created");
+      if (SD.mkdir("/SCRIPTS")) {
+        Serial.println("/SCRIPTS created");
+      } else {
+        Serial.println(F("Failed to create /SCRIPTS directory"));
+      }
     }
     
     return true;
@@ -72,6 +75,15 @@ bool SDInterface::initSD() {
 void SDInterface::listDir(String str_dir){
   if (this->supported) {
     File dir = SD.open(str_dir);
+    if (!dir) {
+      Serial.println("Failed to open directory: " + str_dir);
+      return;
+    }
+    if (!dir.isDirectory()) {
+      Serial.println("Not a directory: " + str_dir);
+      dir.close();
+      return;
+    }
     while (true)
     {
       File entry =  dir.openNextFile();
