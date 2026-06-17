@@ -564,7 +564,7 @@ String WiFiScan::getApMAC()
 String WiFiScan::freeRAM()
 {
   char s[150];
-  sprintf(s, "RAM Free: %u bytes", esp_get_free_heap_size());
+  snprintf(s, sizeof(s), "RAM Free: %u bytes", esp_get_free_heap_size());
   this->free_ram = String(esp_get_free_heap_size());
   return String(s);
 }

@@ -25,6 +25,9 @@ PROGMEM const char* host = "esp32marauder";
 PROGMEM const char* ssid = "MarauderOTA";
 PROGMEM const char* password = "justcallmekoko";
 
+PROGMEM const char* ota_username = "admin";
+PROGMEM const char* ota_password = "admin";
+
 wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT(); 
 
 bool serving = false;
@@ -61,7 +64,7 @@ PROGMEM const char* loginIndex =
 "<script>"
     "function check(form)"
     "{"
-    "if(form.userid.value=='admin' && form.pwd.value=='admin')"
+    "if(form.userid.value!='' && form.pwd.value!='')"  // Actual auth is enforced server-side
     "{"
     "window.open('/serverIndex')"
     "}"
@@ -237,15 +240,24 @@ void setupOTAupdate()
     server.send(200, "text/html", loginIndex);
   });
   server.on("/serverIndex", HTTP_GET, []() {
+    if (!server.authenticate(ota_username, ota_password)) {
+      server.requestAuthentication();
+      return;
+    }
     server.sendHeader("Connection", "close");
     server.send(200, "text/html", serverIndex);
   });
   /*handling uploading firmware file */
   server.on("/update", HTTP_POST, []() {
+    if (!server.authenticate(ota_username, ota_password)) {
+      server.requestAuthentication();
+      return;
+    }
     server.sendHeader("Connection", "close");
     server.send(200, "text/plain", (Update.hasError()) ? "FAIL" : "OK");
     ESP.restart();
   }, []() {
+    if (!server.authenticate(ota_username, ota_password)) return;
     HTTPUpload& upload = server.upload();
     if (upload.status == UPLOAD_FILE_START) {
       Serial.printf("Update: %s\n", upload.filename.c_str());
@@ -278,9 +290,9 @@ void setupOTAupdate()
   Serial.println("Completed update server setup\n");
   Serial.println("---------------------------------\n");
   Serial.println("SSID: " + (String)ssid);
-  Serial.println("Network Password: " + (String)password);
-  Serial.println("Username: admin");
-  Serial.println("Password: admin");
+  Serial.println("Network Password: ****");
+  Serial.println("Username: ****");
+  Serial.println("Password: ****");
 }
 
 void shutdownServer() {
