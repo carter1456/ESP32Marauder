@@ -123,6 +123,7 @@ class CommandLine {
     bool hasSSIDs();
     void showCounts(int selected, int unselected = -1);
     int argSearch(LinkedList<String>* cmd_args, String key);
+    void prepareScanScreen();
 
     const char* ascii_art =
     "\r\n"

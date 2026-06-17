@@ -239,6 +239,18 @@ class WiFiScan
 
     void startWiFiAttacks(uint8_t scan_mode, uint16_t color, String title_string);
 
+    // Shared utility methods to reduce code duplication
+    void initPromiscuous(wifi_promiscuous_cb_t cb);
+    void openCapture(const char* type);
+    void setSniffLED();
+    void setAttackLED();
+    void setOffLED();
+    #ifdef HAS_SCREEN
+      void setupScrollDisplay(uint16_t color, String title, uint16_t textColor = TFT_GREEN);
+      void setupStatusDisplay();
+    #endif
+    String getMACFromInterface(wifi_interface_t ifx);
+
     void packetMonitorMain(uint32_t currentTime);
     void eapolMonitorMain(uint32_t currentTime);
     void updateMidway();
