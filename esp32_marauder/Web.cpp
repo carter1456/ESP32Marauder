@@ -8,6 +8,14 @@ Web::Web()
   
 }
 
+bool Web::checkAuth() {
+  if (!server.authenticate(ota_username, ota_password)) {
+    server.requestAuthentication();
+    return false;
+  }
+  return true;
+}
+
 void Web::main()
 {
   // Notify if client has connected to the update server
@@ -102,15 +110,18 @@ void Web::setupOTAupdate()
     server.send(200, "text/html", loginIndex);
   });
   server.on("/serverIndex", HTTP_GET, [this]() {
+    if (!checkAuth()) return;
     server.sendHeader("Connection", "close");
     server.send(200, "text/html", serverIndex);
   });
   /*handling uploading firmware file */
   server.on("/update", HTTP_POST, [this]() {
+    if (!checkAuth()) return;
     server.sendHeader("Connection", "close");
     server.send(200, "text/plain", (Update.hasError()) ? "FAIL" : "OK");
     ESP.restart();
   }, [this]() {
+    if (!server.authenticate(ota_username, ota_password)) return;
     HTTPUpload& upload = server.upload();
     if (upload.status == UPLOAD_FILE_START) {
       #ifdef HAS_SCREEN

@@ -35,6 +35,11 @@ class Web
     PROGMEM const char* ssid = "MarauderOTA";
     PROGMEM const char* password = "justcallmekoko";
 
+    PROGMEM const char* ota_username = "admin";
+    PROGMEM const char* ota_password = "admin";
+
+    bool checkAuth();
+
     bool serving = false;
     
     int num_sta = 0;
@@ -69,7 +74,7 @@ class Web
     "<script>"
         "function check(form)"
         "{"
-        "if(form.userid.value=='admin' && form.pwd.value=='admin')"
+        "if(form.userid.value!='' && form.pwd.value!='')"  // Actual auth is enforced server-side
         "{"
         "window.open('/serverIndex')"
         "}"
