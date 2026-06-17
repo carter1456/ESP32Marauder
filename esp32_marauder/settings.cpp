@@ -37,9 +37,14 @@ bool Settings::begin() {
   String json_string;
   DynamicJsonDocument jsonBuffer(1024);
   DeserializationError error = deserializeJson(jsonBuffer, settingsFile);
+  settingsFile.close();
+  if (error) {
+    Serial.print(F("Settings JSON parse failed: "));
+    Serial.println(error.c_str());
+    Serial.println(F("Recreating default settings"));
+    return this->createDefaultSettings(SPIFFS);
+  }
   serializeJson(jsonBuffer, json_string);
-  //Serial.println("Settings: " + (String)json_string + "\n");
-  //this->printJsonSettings(json_string);
 
   this->json_settings_string = json_string;
   
@@ -55,7 +60,8 @@ int Settings::loadSetting<int>(String key) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("loadSetting<int>: JSON parse failed"));
+    return 0;
   }
 
   for (int i = 0; i < json["Settings"].size(); i++) {
@@ -63,18 +69,18 @@ int Settings::loadSetting<int>(String key) {
       return json["Settings"][i]["value"];
   }
 
+  Serial.println("loadSetting<int>: key not found: " + key);
   return 0;
 }
 
 // Get type string settings
 template<>
 String Settings::loadSetting<String>(String key) {
-  //return this->json_settings_string;
-  
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("loadSetting<String>: JSON parse failed"));
+    return "";
   }
 
   for (int i = 0; i < json["Settings"].size(); i++) {
@@ -82,6 +88,7 @@ String Settings::loadSetting<String>(String key) {
       return json["Settings"][i]["value"];
   }
 
+  Serial.println("loadSetting<String>: key not found: " + key);
   return "";
 }
 
@@ -91,7 +98,8 @@ bool Settings::loadSetting<bool>(String key) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("loadSetting<bool>: JSON parse failed"));
+    return false;
   }
 
   for (int i = 0; i < json["Settings"].size(); i++) {
@@ -99,6 +107,7 @@ bool Settings::loadSetting<bool>(String key) {
       return json["Settings"][i]["value"];
   }
 
+  Serial.println("loadSetting<bool>: key not found: " + key);
   return false;
 }
 
@@ -108,7 +117,8 @@ uint8_t Settings::loadSetting<uint8_t>(String key) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("loadSetting<uint8_t>: JSON parse failed"));
+    return 0;
   }
 
   for (int i = 0; i < json["Settings"].size(); i++) {
@@ -116,6 +126,7 @@ uint8_t Settings::loadSetting<uint8_t>(String key) {
       return json["Settings"][i]["value"];
   }
 
+  Serial.println("loadSetting<uint8_t>: key not found: " + key);
   return 0;
 }
 
@@ -127,7 +138,8 @@ bool Settings::saveSetting<bool>(String key, bool value) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("saveSetting: JSON parse failed, cannot save"));
+    return false;
   }
 
   String settings_string;
@@ -169,7 +181,8 @@ bool Settings::toggleSetting(String key) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("toggleSetting: JSON parse failed"));
+    return false;
   }
 
   for (int i = 0; i < json["Settings"].size(); i++) {
@@ -184,17 +197,19 @@ bool Settings::toggleSetting(String key) {
         Serial.println("Setting value to true");
         return true;
       }
-
-      return false;
     }
   }
+
+  Serial.println("toggleSetting: key not found: " + key);
+  return false;
 }
 
 String Settings::setting_index_to_name(int i) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("setting_index_to_name: JSON parse failed"));
+    return "";
   }
 
   return json["Settings"][i]["name"];
@@ -204,7 +219,8 @@ int Settings::getNumberSettings() {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("getNumberSettings: JSON parse failed"));
+    return 0;
   }
 
   return json["Settings"].size();
@@ -214,20 +230,25 @@ String Settings::getSettingType(String key) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, this->json_settings_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("getSettingType: JSON parse failed"));
+    return "";
   }
   
   for (int i = 0; i < json["Settings"].size(); i++) {
     if (json["Settings"][i]["name"].as<String>() == key)
       return json["Settings"][i]["type"];
   }
+
+  Serial.println("getSettingType: key not found: " + key);
+  return "";
 }
 
 void Settings::printJsonSettings(String json_string) {
   DynamicJsonDocument json(1024); // ArduinoJson v6
 
   if (deserializeJson(json, json_string)) {
-    Serial.println("\nCould not parse json");
+    Serial.println(F("printJsonSettings: JSON parse failed"));
+    return;
   }
   
   Serial.println("Settings\n----------------------------------------------");

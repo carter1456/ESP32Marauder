@@ -4,6 +4,13 @@
 Buffer::Buffer(){
   bufA = (uint8_t*)malloc(BUF_SIZE);
   bufB = (uint8_t*)malloc(BUF_SIZE);
+  if (!bufA || !bufB) {
+    Serial.println(F("Buffer: malloc failed, packet capture disabled"));
+    free(bufA);
+    free(bufB);
+    bufA = nullptr;
+    bufB = nullptr;
+  }
 }
 
 void Buffer::createPcapFile(fs::FS* fs, String fn){
@@ -43,7 +50,8 @@ void Buffer::close(fs::FS* fs){
 }
 
 void Buffer::addPacket(uint8_t* buf, uint32_t len){
-  
+  if (!bufA || !bufB) return;
+
   // buffer is full -> drop packet
   if((useA && bufSizeA + len >= BUF_SIZE && bufSizeB > 0) || (!useA && bufSizeB + len >= BUF_SIZE && bufSizeA > 0)){
     //Serial.print(";"); 
@@ -98,7 +106,7 @@ void Buffer::write(uint16_t n){
 }
 
 void Buffer::write(uint8_t* buf, uint32_t len){
-  if(!writing) return;
+  if(!writing || !bufA || !bufB) return;
   
   if(useA){
     memcpy(&bufA[bufSizeA], buf, len);

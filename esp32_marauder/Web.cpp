@@ -66,17 +66,25 @@ void Web::setupOTAupdate()
   // Start WiFi AP
   Serial.println("Initializing WiFi...");
   //wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-  esp_wifi_init(&wifi_scan_obj.cfg);
+  esp_err_t wifi_err;
+  wifi_err = esp_wifi_init(&wifi_scan_obj.cfg);
+  if (wifi_err != ESP_OK) Serial.println("OTA: esp_wifi_init failed: " + String(wifi_err, HEX));
   //esp_wifi_set_storage(WIFI_STORAGE_RAM);
   if (esp_wifi_set_storage(WIFI_STORAGE_FLASH) != ESP_OK)
     Serial.println("Could not set WiFi Storage!");
-  esp_wifi_set_mode(WIFI_MODE_NULL);
-  esp_wifi_start();
+  wifi_err = esp_wifi_set_mode(WIFI_MODE_NULL);
+  if (wifi_err != ESP_OK) Serial.println("OTA: esp_wifi_set_mode failed: " + String(wifi_err, HEX));
+  wifi_err = esp_wifi_start();
+  if (wifi_err != ESP_OK) Serial.println("OTA: esp_wifi_start failed: " + String(wifi_err, HEX));
   Serial.println(wifi_scan_obj.freeRAM());
 
   Serial.println("Starting softAP...");
-  esp_wifi_set_mac(WIFI_IF_AP, &newMACAddress[0]);
-  WiFi.softAP(ssid, password);
+  wifi_err = esp_wifi_set_mac(WIFI_IF_AP, &newMACAddress[0]);
+  if (wifi_err != ESP_OK) Serial.println("OTA: esp_wifi_set_mac failed: " + String(wifi_err, HEX));
+  if (!WiFi.softAP(ssid, password)) {
+    Serial.println(F("OTA: Failed to start softAP"));
+    return;
+  }
   Serial.println("");
 
   Serial.println(wifi_scan_obj.freeRAM());
